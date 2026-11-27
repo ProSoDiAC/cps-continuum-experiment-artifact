@@ -1,0 +1,148 @@
+{
+ "backend": "slices",
+ "code_version": "3af5030",
+ "conditions": {
+  "background_load": {
+   "cloud-x-0": [
+    0.46,
+    0.21,
+    0.08
+   ],
+   "edge-me-0": [
+    0.08,
+    0.08,
+    0.03
+   ],
+   "fog-x-0": [
+    0.11,
+    0.07,
+    0.02
+   ]
+  },
+  "baseline_loss_pct": 0.0,
+  "clock_offset_s": {
+   "cloud-x-0": -1.367e-06,
+   "edge-me-0": -5.6556e-05,
+   "fog-x-0": -1.119e-05
+  },
+  "edge_fog_rtt_baseline_ms": {
+   "avg": 0.285,
+   "mdev": 0.031
+  },
+  "hybrid": false,
+  "impairment_scope": {
+   "cloud-x-0": [
+    "edge-me-0",
+    "fog-x-0"
+   ],
+   "edge-me-0": [
+    "cloud-x-0"
+   ],
+   "fog-x-0": [
+    "cloud-x-0"
+   ]
+  },
+  "wan_rtt_baseline_ms": {
+   "avg": 0.267,
+   "mdev": 0.037
+  }
+ },
+ "config_id": "bf21a9e8",
+ "descriptor_hash": "d754a82b6bc36009abd34e49c8e3661c6e463d61ee99e7faa0b10cf1e80e3205",
+ "domains": [
+  "slices-gent"
+ ],
+ "execution": {
+  "duration_min": 5,
+  "repetitions": 10,
+  "warmup_min": 0.5
+ },
+ "factors": {},
+ "federated": false,
+ "impairment_log": [
+  "[edge-me-0] tc qdisc replace dev $(ip route show default | awk '{print $5; exit}') root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[edge-me-0] tc qdisc add dev $(ip route show default | awk '{print $5; exit}') parent 1:1 handle 10: netem delay 50ms 5ms loss 1%",
+  "[edge-me-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[fog-x-0] tc qdisc replace dev $(ip route show default | awk '{print $5; exit}') root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[fog-x-0] tc qdisc add dev $(ip route show default | awk '{print $5; exit}') parent 1:1 handle 10: netem delay 50ms 5ms loss 1%",
+  "[fog-x-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[cloud-x-0] tc qdisc replace dev $(ip route show default | awk '{print $5; exit}') root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[cloud-x-0] tc qdisc add dev $(ip route show default | awk '{print $5; exit}') parent 1:1 handle 10: netem delay 50ms 5ms loss 1%",
+  "[cloud-x-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[cloud-x-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1"
+ ],
+ "node_inventory": [
+  {
+   "domain": "slices-gent",
+   "emulated": true,
+   "expires_at": "<redacted>",
+   "flavor": "tiny",
+   "host": null,
+   "id": "edge-me",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "edge-me-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "edge"
+  },
+  {
+   "domain": "slices-gent",
+   "emulated": false,
+   "expires_at": "<redacted>",
+   "flavor": "medium",
+   "host": null,
+   "id": "fog-x",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "fog-x-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "fog"
+  },
+  {
+   "domain": "slices-gent",
+   "emulated": false,
+   "expires_at": "<redacted>",
+   "flavor": "small",
+   "host": null,
+   "id": "cloud-x",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "cloud-x-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "cloud"
+  }
+ ],
+ "observability_level": "minimal",
+ "placement": {
+  "actuator": "edge",
+  "detector-gw": "edge",
+  "signal-controller": "fog",
+  "state-estimator": "cloud"
+ },
+ "repetition": 0,
+ "seed": 1127899537,
+ "simulated": false,
+ "started_at": "2026-10-20T22:58:05+00:00",
+ "status": "completed",
+ "timing": {
+  "control_period_s": 1,
+  "deadline_ms": 250
+ },
+ "wan": {
+  "delay_ms": 50,
+  "jitter_ms": 5,
+  "loss_pct": 1
+ }
+}

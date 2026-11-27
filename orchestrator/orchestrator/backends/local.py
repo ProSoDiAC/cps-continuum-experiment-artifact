@@ -13,7 +13,7 @@ from pathlib import Path
 from .base import Backend
 from ..edge_rows import rows_to_samples
 from ..netem import netem_commands, netns_available
-from workload.components import COMPUTE_MS
+from workload.components import compute_ms
 
 REPO = Path(__file__).resolve().parents[3]
 PORTS = {"estimator": 9101, "controller": 9102, "edge": 9103}
@@ -108,10 +108,10 @@ class LocalBackend(Backend):
         try:
             self._spawn(ct, ["controller", "--port", str(PORTS["controller"]),
                              "--actuator", f"{ADDR[(ct, 'edge')]}:{PORTS['edge']}",
-                             "--compute-ms", str(COMPUTE_MS["signal-controller"][ct])])
+                             "--compute-ms", str(compute_ms(app, "signal-controller", ct))])
             self._spawn(et, ["estimator", "--port", str(PORTS["estimator"]),
                              "--controller", f"{ADDR[(et, ct)]}:{PORTS['controller']}",
-                             "--compute-ms", str(COMPUTE_MS["state-estimator"][et])])
+                             "--compute-ms", str(compute_ms(app, "state-estimator", et))])
             time.sleep(1.0)
             edge = ["edge", "--port", str(PORTS["edge"]),
                     "--estimator", f"{ADDR[('edge', et)]}:{PORTS['estimator']}",

@@ -5,6 +5,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from workload.components import effective_cost_model
+
 
 # only the code that produces the data: data, paper and documents do not make a run "dirty"
 CODE_PATHS = ("orchestrator", "workload", "descriptor", "analysis")
@@ -53,6 +55,7 @@ def build(descriptor_path, backend, inventory, impairment_log, cfg, repetition, 
         "conditions": getattr(backend, "conditions", {}),
         "code_version": code_version(),
         "timing": d.get("application", {}).get("timing"),
+        "cost_model_ms": effective_cost_model(d.get("application", {})),
         "execution": {k: v for k, v in d.get("execution", {}).items() if k != "termination"} or None,
     }
 

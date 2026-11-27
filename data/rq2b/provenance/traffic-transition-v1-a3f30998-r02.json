@@ -1,0 +1,163 @@
+{
+ "backend": "slices",
+ "code_version": "c627dbf",
+ "conditions": {
+  "background_load": {
+   "cloud-x-0": [
+    0.04,
+    0.01,
+    0.0
+   ],
+   "edge-me-0": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fog-x-0": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "baseline_loss_pct": 0.0,
+  "clock_offset_s": {
+   "cloud-x-0": -0.000141718,
+   "edge-me-0": -0.000162874,
+   "fog-x-0": -6.221e-06
+  },
+  "edge_fog_rtt_baseline_ms": {
+   "avg": 0.225,
+   "mdev": 0.037
+  },
+  "hybrid": false,
+  "impairment_scope": {
+   "cloud-x-0": [
+    "edge-me-0",
+    "fog-x-0"
+   ],
+   "edge-me-0": [
+    "cloud-x-0"
+   ],
+   "fog-x-0": [
+    "cloud-x-0"
+   ]
+  },
+  "wan_rtt_baseline_ms": {
+   "avg": 0.254,
+   "mdev": 0.037
+  }
+ },
+ "config_id": "a3f30998",
+ "cost_model_ms": {
+  "signal-controller": {
+   "cloud": 15,
+   "edge": 120,
+   "fog": 30
+  },
+  "state-estimator": {
+   "cloud": 40,
+   "edge": 160,
+   "fog": 80
+  }
+ },
+ "descriptor_hash": "a087d0b9776fa41611ffa3e4379d02ac5dc1c9a1b19b575afc0e98194a105e5b",
+ "domains": [
+  "slices-gent"
+ ],
+ "execution": {
+  "duration_min": 5,
+  "repetitions": 5,
+  "warmup_min": 0.5
+ },
+ "factors": {
+  "wan.delay_ms": 90,
+  "wan.loss_pct": 1
+ },
+ "federated": false,
+ "impairment_log": [
+  "[edge-me-0] tc qdisc replace dev $(ip route show default | awk '{print $5; exit}') root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[edge-me-0] tc qdisc add dev $(ip route show default | awk '{print $5; exit}') parent 1:1 handle 10: netem delay 90ms 5ms loss 1%",
+  "[edge-me-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[fog-x-0] tc qdisc replace dev $(ip route show default | awk '{print $5; exit}') root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[fog-x-0] tc qdisc add dev $(ip route show default | awk '{print $5; exit}') parent 1:1 handle 10: netem delay 90ms 5ms loss 1%",
+  "[fog-x-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[cloud-x-0] tc qdisc replace dev $(ip route show default | awk '{print $5; exit}') root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[cloud-x-0] tc qdisc add dev $(ip route show default | awk '{print $5; exit}') parent 1:1 handle 10: netem delay 90ms 5ms loss 1%",
+  "[cloud-x-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[cloud-x-0] tc filter add dev $(ip route show default | awk '{print $5; exit}') protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1"
+ ],
+ "node_inventory": [
+  {
+   "domain": "slices-gent",
+   "emulated": true,
+   "expires_at": "<redacted>",
+   "flavor": "tiny",
+   "host": null,
+   "id": "edge-me",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "edge-me-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "edge"
+  },
+  {
+   "domain": "slices-gent",
+   "emulated": false,
+   "expires_at": "<redacted>",
+   "flavor": "medium",
+   "host": null,
+   "id": "fog-x",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "fog-x-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "fog"
+  },
+  {
+   "domain": "slices-gent",
+   "emulated": false,
+   "expires_at": "<redacted>",
+   "flavor": "small",
+   "host": null,
+   "id": "cloud-x",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "cloud-x-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "cloud"
+  }
+ ],
+ "observability_level": "minimal",
+ "placement": {
+  "actuator": "edge",
+  "detector-gw": "edge",
+  "signal-controller": "fog",
+  "state-estimator": "cloud"
+ },
+ "repetition": 2,
+ "seed": 1327699952,
+ "simulated": false,
+ "started_at": "2026-11-25T10:03:52+00:00",
+ "status": "completed",
+ "timing": {
+  "control_period_s": 1,
+  "deadline_ms": 250
+ },
+ "wan": {
+  "delay_ms": 90,
+  "jitter_ms": 5,
+  "loss_pct": 1
+ }
+}

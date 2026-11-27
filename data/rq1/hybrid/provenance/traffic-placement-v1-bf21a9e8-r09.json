@@ -1,0 +1,152 @@
+{
+ "backend": "slices",
+ "code_version": "3af5030",
+ "conditions": {
+  "background_load": {
+   "cloud-x-0": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "edge-me-0": [
+    1.95,
+    2.08,
+    2.26
+   ],
+   "fog-x-0": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "baseline_loss_pct": 0.0,
+  "clock_offset_s": {
+   "cloud-x-0": -0.0001469,
+   "edge-me-0": null,
+   "fog-x-0": -0.0001965
+  },
+  "edge_fog_rtt_baseline_ms": {
+   "avg": 64.483,
+   "mdev": 0.181
+  },
+  "hybrid": true,
+  "impairment_scope": {
+   "cloud-x-0": [
+    "edge-me-0",
+    "fog-x-0"
+   ],
+   "edge-me-0": [
+    "cloud-x-0"
+   ],
+   "fog-x-0": [
+    "cloud-x-0"
+   ]
+  },
+  "ntp_synchronized_no_chrony": {
+   "edge-me-0": "yes"
+  },
+  "tailscale_path": "pong from fom2-cloud-x-0 (<ip>) via <ip>:41641 in 50ms",
+  "wan_rtt_baseline_ms": {
+   "avg": 50.817,
+   "mdev": 0.142
+  }
+ },
+ "config_id": "bf21a9e8",
+ "descriptor_hash": "f10d6bc8b4d195be17fb8ea1f270a5e6542f79ce270922df54b1a29592a3cb9e",
+ "domains": [
+  "slices-gent",
+  "unime-messina"
+ ],
+ "execution": {
+  "duration_min": 5,
+  "repetitions": 10,
+  "warmup_min": 0.5
+ },
+ "factors": {},
+ "federated": true,
+ "impairment_log": [
+  "[edge-me-0] tc qdisc replace dev <iface> root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[edge-me-0] tc qdisc add dev <iface> parent 1:1 handle 10: netem delay 50ms 5ms loss 1%",
+  "[edge-me-0] tc filter add dev <iface> protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[fog-x-0] tc qdisc replace dev <iface> root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[fog-x-0] tc qdisc add dev <iface> parent 1:1 handle 10: netem delay 50ms 5ms loss 1%",
+  "[fog-x-0] tc filter add dev <iface> protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[cloud-x-0] tc qdisc replace dev <iface> root handle 1: prio bands 3 priomap 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+  "[cloud-x-0] tc qdisc add dev <iface> parent 1:1 handle 10: netem delay 50ms 5ms loss 1%",
+  "[cloud-x-0] tc filter add dev <iface> protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1",
+  "[cloud-x-0] tc filter add dev <iface> protocol ip parent 1: prio 1 u32 match ip dst <ip>/32 flowid 1:1"
+ ],
+ "node_inventory": [
+  {
+   "domain": "unime-messina",
+   "emulated": true,
+   "flavor": null,
+   "host": "<redacted>",
+   "id": "edge-me",
+   "image": null,
+   "limits": {
+    "cpus": 4,
+    "mem": "4g"
+   },
+   "name": "edge-me-0",
+   "provider": "manual",
+   "site": "local",
+   "tier": "edge"
+  },
+  {
+   "domain": "slices-gent",
+   "emulated": false,
+   "expires_at": "<redacted>",
+   "flavor": "medium",
+   "host": null,
+   "id": "fog-x",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "fog-x-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "fog"
+  },
+  {
+   "domain": "slices-gent",
+   "emulated": false,
+   "expires_at": "<redacted>",
+   "flavor": "small",
+   "host": null,
+   "id": "cloud-x",
+   "image": "Ubuntu 24.04.1",
+   "limits": null,
+   "name": "cloud-x-0",
+   "private_ipv4": "<redacted>",
+   "provider": "slices",
+   "resource_id": "<redacted>",
+   "site": "be-gent1-bi-vm1",
+   "status": "up",
+   "tier": "cloud"
+  }
+ ],
+ "observability_level": "minimal",
+ "placement": {
+  "actuator": "edge",
+  "detector-gw": "edge",
+  "signal-controller": "fog",
+  "state-estimator": "cloud"
+ },
+ "repetition": 9,
+ "seed": 1937910698,
+ "simulated": false,
+ "started_at": "2026-10-21T01:14:32+00:00",
+ "status": "completed",
+ "timing": {
+  "control_period_s": 1,
+  "deadline_ms": 250
+ },
+ "wan": {
+  "delay_ms": 50,
+  "jitter_ms": 5,
+  "loss_pct": 1
+ }
+}

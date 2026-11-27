@@ -435,7 +435,7 @@ class SlicesBackend(Backend):
         done.add(key)
 
     def run_workload(self, desc, cfg, seed):
-        from workload.components import COMPUTE_MS
+        from workload.components import compute_ms
         from .edge_rows import rows_to_samples
         app, ex = desc["application"], desc["execution"]
         warm = self.warmup_s if getattr(self, "warmup_s", None) is not None else ex["warmup_min"] * 60
@@ -452,9 +452,9 @@ class SlicesBackend(Backend):
                 agent_files = self._start_agents(desc, warm + dur + 600)
             for node, args in (
                     (cn, f"controller --port 9102 --actuator {self._addrs['edge']}:9103 "
-                         f"--compute-ms {COMPUTE_MS['signal-controller'][ct]} --bind {self._addrs[ct]}"),
+                         f"--compute-ms {compute_ms(app, 'signal-controller', ct)} --bind {self._addrs[ct]}"),
                     (en, f"estimator --port 9101 --controller {self._addrs[ct]}:9102 "
-                         f"--compute-ms {COMPUTE_MS['state-estimator'][et]} --bind {self._addrs[et]}")):
+                         f"--compute-ms {compute_ms(app, 'state-estimator', et)} --bind {self._addrs[et]}")):
                 cmd = f"nohup bash -c '{self._py(node, args)}' > /tmp/fom2-{args.split()[0]}.log 2>&1 &"
                 self._exec(node, cmd)
             self._exec(edge, "sleep 1")

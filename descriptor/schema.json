@@ -311,6 +311,25 @@
         },
         "workload_profile": {
           "type": "string"
+        },
+        "cost_model_ms": {
+          "description": "Emulated computation cost (ms of CPU busy-wait) per component and tier; omitted entries use the workload defaults",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "edge",
+                "fog",
+                "cloud",
+                "hpc"
+              ]
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -326,8 +345,22 @@
         "level": {
           "description": "minimal: application metrics from the gateway only; full: in addition an agent on every node (CPU, memory, network, RTT probes). If it is a list it becomes a factor of the sweep.",
           "oneOf": [
-            {"enum": ["minimal", "full"]},
-            {"type": "array", "minItems": 1, "items": {"enum": ["minimal", "full"]}}
+            {
+              "enum": [
+                "minimal",
+                "full"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "minimal",
+                  "full"
+                ]
+              }
+            }
           ]
         },
         "clock_sync": {

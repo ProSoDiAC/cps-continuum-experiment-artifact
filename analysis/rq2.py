@@ -55,12 +55,14 @@ def paired_vs_fog(runs, metrics=("wait_mean", "queue_mean", "lat_median")):
     """Cloud - fog difference at equal delay, loss and repetition (same traffic): bootstrap CI across repetitions."""
     key = [DELAY, LOSS, "repetition"]
     fog = runs[runs[PLACE] == "fog"].set_index(key)
+    fog_any = runs[runs[PLACE] == "fog"].groupby([LOSS, "repetition"])[list(metrics)].mean()   # fog does not depend on the delay
     cloud = runs[runs[PLACE] == "cloud"].set_index(key)
     rows = []
     for (d, l), g in cloud.reset_index().groupby([DELAY, LOSS]):
         row = {DELAY: d, LOSS: l, "n": len(g)}
         for m in metrics:
-            diff = [r[m] - fog.loc[(d, l, r["repetition"]), m] for _, r in g.iterrows()]
+            diff = [r[m] - (fog.loc[(d, l, r["repetition"]), m] if (d, l, r["repetition"]) in fog.index
+                            else fog_any.loc[(l, r["repetition"]), m]) for _, r in g.iterrows()]
             row[m + "_delta"], row[m + "_delta_lo"], row[m + "_delta_hi"] = boot_ci(diff)
         rows.append(row)
     return pd.DataFrame(rows).sort_values([DELAY, LOSS]).reset_index(drop=True)
@@ -153,7 +155,7 @@ def fig_tails(df, path, deadline):
     """Cumulative distribution of the latency (pooled samples) for cloud with loss 0 vs 1%."""
     lat = df[df.metric == "app.e2e_latency"]
     fig, axes = plt.subplots(1, 2, figsize=(COL_W, 2.2), sharey=True)
-    for ax, d in zip(axes, sorted(lat[DELAY].unique())[1:]):
+    for ax, d in zip(axes, (50, 100)):
         for l, ls in ((0, "-"), (1, "--")):
             v = np.sort(lat[(lat[PLACE] == "cloud") & (lat[DELAY] == d) & (lat[LOSS] == l)]["value"].values)
             if len(v):
@@ -202,6 +204,7 @@ def fig_mechanism(df, s, path, deadline, delay=50):
     _lines(axes[1], s, "wait_mean", "mean waiting time (s)", fs=FS)
     axes[1].set_xlabel("WAN delay (ms)", fontsize=FS)
     axes[1].set_title("(b) cyber-physical impact", fontsize=FS)
+    axes[1].tick_params(axis="x", labelrotation=60)
     fig.legend(handles, labels, fontsize=FS, frameon=False, loc="lower center", ncol=2)
     fig.tight_layout(rect=(0, 0.15, 1, 1))
     fig.savefig(path, bbox_inches="tight")

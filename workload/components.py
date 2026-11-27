@@ -28,6 +28,17 @@ COMPUTE_MS = {
 }
 
 
+def compute_ms(app, component, tier):
+    """Cost of a component on a tier: the descriptor's application.cost_model_ms if it declares it, else COMPUTE_MS."""
+    declared = ((app or {}).get("cost_model_ms") or {}).get(component, {})
+    return declared.get(tier, COMPUTE_MS[component][tier])
+
+
+def effective_cost_model(app):
+    """The cost model actually applied (declared values over the defaults), for the provenance record."""
+    return {c: {t: compute_ms(app, c, t) for t in tiers} for c, tiers in COMPUTE_MS.items()}
+
+
 def busy(ms):
     end = time.perf_counter() + ms / 1000.0
     while time.perf_counter() < end:

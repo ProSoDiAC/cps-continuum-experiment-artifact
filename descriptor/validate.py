@@ -28,6 +28,9 @@ def semantic_errors(d):
         if p not in profiles:
             err.append(f"impairments.{p}: no link with this profile")
     comps = {c["name"] for c in d["application"]["components"]}
+    for c in d["application"].get("cost_model_ms", {}):
+        if c not in comps:
+            err.append(f"application.cost_model_ms: component '{c}' is not defined")
     for c in d["application"]["components"]:
         pl = c["placement"] if isinstance(c["placement"], list) else [c["placement"]]
         for t in pl:

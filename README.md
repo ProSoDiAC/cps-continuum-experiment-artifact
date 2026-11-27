@@ -41,8 +41,8 @@ The reference controllers are re-simulated from the demand seeds of the repetiti
 | `descriptor/` | JSON schema of the experiment descriptor, validator, example descriptors |
 | `orchestrator/` | Thin orchestrator: sweep expansion, backends, WAN impairment (`tc netem`), observability, provenance; unit tests |
 | `workload/` | Traffic-control pipeline (detector gateway, state estimator, signal controller, actuator), closed-loop intersection model, per-node observability agent |
-| `experiments/descriptors/` | Descriptors of the experiments in the paper (RQ1 single-site and hybrid bindings, RQ2, RQ3) |
-| `scripts/run_all.sh` | Script used to run all experiments on the real infrastructure |
+| `experiments/descriptors/` | Descriptors of the experiments in the paper (RQ1 single-site and hybrid bindings, RQ2, RQ2b, RQ3) |
+| `scripts/run_all.sh`, `scripts/run_transition.sh` | Scripts used to run all experiments (RQ2b: the transition sweep) on the real infrastructure |
 | `analysis/` | Analysis code (per-run statistics, bootstrap intervals, tables, figures, offline reference controllers) |
 | `data/` | Per-run and aggregate data of RQ1–RQ3, and the demand seed of each repetition |
 | `paper-outputs/` | Outputs produced for the paper: Table 4 (`rq2_table.tex`), the RQ2 figure (`rq2_mechanism.pdf`) and the RQ3 table, whose values are reported in the text |
@@ -57,7 +57,7 @@ are autocorrelated, so intervals are 95% bootstrap percentile intervals over the
 | --- | --- |
 | `data/rq1/rq1_per_run.csv` | RQ1: 10 repetitions of one configuration (estimator on the cloud, 50 ms per-direction delay, 1% loss) in two bindings: `rq1_gent` = single-site binding, `rq1_hybrid` = hybrid binding (edge in a second domain) |
 | `data/rq1/rq1_cv.csv` | RQ1: mean, standard deviation and coefficient of variation per binding and metric |
-| `data/rq2/rq2_per_run.csv` | RQ2: 60 runs (2 placements × 3 delays × 2 loss levels × 5 repetitions) |
+| `data/rq2/rq2_per_run.csv` | RQ2 and RQ2b: 80 runs (60 of the main sweep: 2 placements × 3 delays × 2 loss levels × 5 repetitions; 20 of RQ2b: cloud, 80 and 90 ms, 2 loss levels, 5 repetitions) |
 | `data/rq2/rq2_summary.csv` | RQ2: per-configuration means with 95% bootstrap intervals (`_lo`, `_hi`) |
 | `data/rq2/rq2_paired_vs_fog.csv` | RQ2: cloud − fog differences paired by repetition |
 | `data/rq2/latency_samples_50ms.csv` | RQ2: individual end-to-end latency samples (ms) at 50 ms of delay, for Figure 2(a) |
@@ -77,10 +77,14 @@ Per-run columns:
 | `rtt` | WAN round-trip time measured at the start and end of the run (ms) |
 | `gateway_cpu`, `agent_cpu_pct_per_node`, `probe_Bps_per_node`, `completeness` | RQ3: CPU of the gateway process (%), CPU of the observability agent (% of a core), probe traffic (B/s), fraction of expected samples received |
 
-**Not included.** The raw time series, provenance records and run logs are not published because they contain
-identifiers of the infrastructure (addresses and host names). Instead, `data/rq2/latency_samples_50ms.csv` contains the
-individual end-to-end latency samples of the 50 ms delay (6 020 samples, all placements and loss levels), which are the
-only raw data needed for panel (a) of Figure 2. With them, `reproduce.py` regenerates the complete figure.
+**Provenance records.** `data/rq*/provenance/<run_id>.json` (106 files; RQ2b in `data/rq2b/provenance/`) are the `provenance.json` of every run: descriptor
+hash, node inventory, recorded conditions (baseline RTT, clock offset, background load), log of the applied impairments,
+seed, orchestrator version and flags. IP addresses, resource identifiers, host names and lease expiry times are replaced
+by `<ip>`, `<redacted>` or generic names.
+
+**Not included.** The raw time series and run logs are not published because they contain identifiers of the
+infrastructure. Instead, `data/rq2/latency_samples_50ms.csv` contains the individual end-to-end latency samples of the 50 ms
+delay (6 020 samples, all placements and loss levels), the only raw data needed for panel (a) of Figure 2.
 
 ## Running experiments
 
@@ -116,7 +120,7 @@ hash, node inventory, applied impairments, seed, code version, backend, recorded
 skipped on re-execution, so sweeps are resumable. To analyse a results directory:
 
 ```bash
-python3 -m analysis --results experiments/<dir> --out analysis/out --rq2
+python3 -m analysis --results experiments/<dir> [--extra experiments/<dir-rq2b>] --out analysis/out --rq2
 ```
 
 ## Notes
@@ -135,3 +139,10 @@ Code: Apache License 2.0 (`LICENSE`). Data, descriptors and paper outputs (`data
 ## Citation
 
 See `CITATION.cff`.
+
+## Cost model
+
+`application.cost_model_ms` (optional) declares the emulated computation cost (ms of CPU busy-wait) per component and tier;
+omitted entries use the defaults of `workload/components.py`. Every `provenance.json` records the cost model actually applied.
+The RQ1–RQ3 runs (orchestrator version `3af5030`) used the defaults, which `experiments/descriptors/rq2b.yaml` declares explicitly;
+the RQ2b runs (version `c627dbf`) differ from that version only by this field.

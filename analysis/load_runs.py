@@ -25,5 +25,8 @@ def load_runs(results_dir, include_simulated=False):
         df["status"] = prov["status"]
         for k, v in prov["factors"].items():
             df[k] = v
+        for comp, tier in prov.get("placement", {}).items():      # placement not expanded as a factor (single value)
+            if f"placement.{comp}" not in df:
+                df[f"placement.{comp}"] = tier
         frames.append(df)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
